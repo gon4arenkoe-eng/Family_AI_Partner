@@ -1,0 +1,90 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FamAI</title><link rel="stylesheet" href="/app/styles.css?v=phase14"><link rel="stylesheet" href="/app/camera.css?v=phase14"></head>
+<body>
+<div id="authGate" hidden></div>
+<div id="appShell" class="shell">
+  <aside class="rail">
+    <div class="logo"><span class="orb small"></span><b>FamAI</b></div>
+    <nav>
+      <button class="nav-item active" data-page="home">⌂<span>Дом</span></button>
+      <button class="nav-item" data-page="chat">✦<span>Разговор</span></button>
+      <button class="nav-item" data-page="tasks">✓<span>Дела</span></button>
+      <button class="nav-item" data-page="budget">₽<span>Бюджет</span></button>
+      <button class="nav-item" data-page="memory">◫<span>Память</span></button>
+      <button class="nav-item" data-page="device">▣<span>Устройства</span></button>
+      <button class="nav-item" data-page="settings">⚙<span>Настройки</span></button>
+    </nav>
+    <div class="rail-bottom"><span class="dot"></span><span id="backendStatus">проверка…</span><small>PHASE 6.8</small></div>
+  </aside>
+  <main>
+    <header><div><div class="kicker">FAMILY AI PARTNER</div><h1 id="pageTitle">Дом</h1></div><div class="profile"><span id="currentMember">Владелец</span></div></header>
+
+    <section id="page-home" class="page active">
+      <div class="hero glass">
+        <div class="orb"></div><div class="hero-copy"><div class="eyebrow">ВСЕГДА РЯДОМ</div><h2 id="greeting">Здравствуйте</h2><p>Спросите голосом или напишите. FamAI помнит контекст и может действовать на подключённых устройствах.</p>
+        <div class="hero-actions"><button class="primary" data-open-chat>Начать разговор</button><button class="ghost" id="homeVoiceButton">🎙 Проверить Фиму</button></div></div>
+      </div>
+      <div class="status-strip"><div><span class="dot"></span><b>AI</b><span id="aiStatusText">проверка…</span></div><div id="voiceHomeStatus">Фима: проверка локального голосового runtime…</div><div id="deviceHomeStatus">Устройство не подключено</div></div>
+      <div class="metrics"><div class="metric"><span>Активные дела</span><strong id="mTasks">0</strong></div><div class="metric"><span>Память</span><strong id="mMemory">0</strong></div><div class="metric"><span>Решения</span><strong id="mDecisions">0</strong></div><div class="metric"><span>Действия</span><strong id="mActions">0</strong></div></div>
+      <div class="grid two"><article class="card"><div class="card-head"><h3>Сейчас важнее всего</h3></div><div id="topPriority"></div></article><article class="card"><div class="card-head"><h3>Быстрое дело</h3></div><form id="quickTaskForm" class="quick-form"><input id="quickTaskInput" placeholder="Например: заказать воду"><button class="primary">Добавить</button></form><div id="quickTaskResult" class="muted"></div></article></div>
+      <div class="grid two"><article class="card"><div class="card-head"><h3>Последние дела</h3></div><div id="homeTasks" class="list"></div></article><article class="card"><div class="card-head"><h3>Недавняя память</h3></div><div id="homeMemory" class="list"></div></article></div>
+    </section>
+
+    <section id="page-chat" class="page">
+      <div class="conversation-shell glass">
+        <div class="presence"><div class="orb" id="voiceOrb"></div><div><h2>Фима</h2><p id="voiceState">Проверяю локальный голосовой runtime…</p></div><div class="presence-actions"><button class="ghost" id="voiceRuntimeCheck">Проверить голос</button></div></div>
+        <div id="chatProviderLabel" class="provider">Разговорный AI: проверка подключения…</div><div id="chatMessages" class="messages"></div><div id="attachmentBar" class="attachment-bar"></div>
+        <div id="cameraPanel" class="camera-panel" hidden>
+          <video id="cameraVideo" autoplay muted playsinline></video>
+          <img id="cameraPreview" alt="Подготовленный кадр" hidden>
+          <p id="videoObservation" class="muted" hidden aria-live="polite"></p>
+          <div class="camera-controls"><span id="cameraStatus">Камера выключена</span><button type="button" class="ghost" id="startCameraButton">Включить камеру</button><button type="button" class="ghost" id="startVideoContextButton">Видеодиалог</button><button type="button" class="ghost" id="captureCameraButton" hidden>Снять кадр</button><button type="button" class="primary" id="sendCameraFrameButton" hidden>Спросить Фиму по кадру</button><button type="button" class="text-btn" id="closeCameraButton">Закрыть</button></div>
+          <p class="muted">Кадр отправится облачной модели только после нажатия «Спросить Фиму». Изображение не сохраняется в истории.</p>
+        </div>
+        <form id="chatForm" class="composer"><label class="attach">＋<input id="fileInput" type="file" accept="image/*,.txt,.md,.csv,.json,.pdf" multiple hidden></label><textarea id="chatInput" rows="1" placeholder="Напишите сообщение. Для голоса просто скажите «Фима…»"></textarea><button type="button" id="cameraButton" class="round" title="Спросить по снимку с камеры">📷</button><button class="send">↑</button></form>
+        <div class="conversation-foot"><span>Wake word: «Фима» · микрофон и Silero работают локально</span><label class="muted"><input id="speakChatReplies" type="checkbox"> Озвучивать ответы Фимой (Silero)</label><button id="clearChatButton" class="text-btn">Очистить историю</button></div>
+      </div>
+    </section>
+
+    <section id="page-tasks" class="page"><div class="section-head"><div><h2>Дела</h2><p>Личные задачи текущего профиля</p></div></div><div id="tasksList" class="card list large"></div></section>
+    <section id="page-budget" class="page">
+      <div class="section-head"><div><h2>Семейный бюджет</h2><p>Ручной учёт расходов и прогноз по категориям. Банки и платежи не подключаются.</p></div><button class="ghost" id="refreshBudget">Обновить</button></div>
+      <div class="grid two">
+        <article class="card"><h3>Добавить расход</h3><form id="expenseForm" class="stack">
+          <label>Сумма</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required placeholder="Например, 1250.00">
+          <label>Категория</label><input id="expenseCategory" maxlength="80" required placeholder="Продукты">
+          <label>Описание</label><input id="expenseDescription" maxlength="240" placeholder="Покупка в магазине">
+          <label>Дата</label><input id="expenseDate" type="date" required>
+          <label>Валюта</label><input id="expenseCurrency" maxlength="3" value="RUB" required>
+          <details><summary>Повторяющийся расход</summary><div class="stack"><label>День месяца</label><input id="expenseRecurringDay" type="number" min="1" max="31" placeholder="Не повторять"><label>Повторять до (необязательно)</label><input id="expenseRecurringUntil" type="date"></div></details>
+          <button class="primary">Сохранить расход</button>
+        </form></article>
+        <article class="card"><h3>Лимит на месяц и категорию</h3><form id="budgetForm" class="stack">
+          <label>Месяц</label><input id="budgetMonth" type="month" required>
+          <label>Категория</label><input id="budgetCategory" maxlength="80" required placeholder="Продукты">
+          <label>Лимит</label><input id="budgetAmount" type="number" min="0.01" step="0.01" required placeholder="Например, 30000">
+          <label>Валюта</label><input id="budgetCurrency" maxlength="3" value="RUB" required>
+          <button class="primary">Сохранить лимит</button>
+        </form></article>
+      </div>
+      <article class="card budget-summary"><div class="card-head"><h3>Прогноз месяца</h3><div class="budget-filters"><input id="forecastMonth" type="month"><input id="forecastCurrency" maxlength="3" value="RUB"></div></div><div id="budgetTotals" class="metrics"></div><div id="forecastCategories" class="list"></div></article>
+      <article class="card"><h3>Расходы этого месяца</h3><div id="expenseList" class="list large"></div></article>
+    </section>
+    <section id="page-memory" class="page"><div class="section-head"><div><h2>Память</h2><p>То, что FamAI хранит для текущего профиля</p></div></div><div id="memoryList" class="card list large"></div></section>
+    <section id="page-decisions" class="page"><div id="decisionsList"></div></section><section id="page-actions" class="page"><div id="actionsList"></div></section>
+
+    <section id="page-device" class="page">
+      <div class="section-head"><div><h2>Устройства</h2><p>Полный доступ включается локально на каждом компьютере владельцем устройства.</p></div><button class="ghost" id="refreshDevice">Обновить</button></div>
+      <div class="device-grid">
+        <article class="device-card glass"><div class="device-icon">▣</div><div><div class="eyebrow">ЭТОТ КОМПЬЮТЕР</div><h3 id="deviceName">FamAI Device Agent</h3><p id="deviceSummary">Проверяем подключение…</p></div><span class="device-badge" id="deviceBadge">offline</span></article>
+        <article class="card"><h3>Статус и возможности</h3><div id="deviceStatus"></div><div class="device-form"><span id="phase13DeviceStatus" class="muted">Устройство не зарегистрировано в Фазе 13</span><button class="ghost" id="registerComputerAgent">Подключить управление</button></div></article>
+      </div>
+      <div class="control-grid">
+        <article class="card"><h3>Экран</h3><div class="screen-wrap"><img id="deviceScreen" alt="Снимок экрана"><div id="screenEmpty" class="empty">Снимок ещё не получен</div></div><button class="primary" id="captureScreen">Показать экран</button></article>
+        <article class="card"><h3>Командный центр</h3><p class="muted">Команда выполняется на вашем устройстве после явного подтверждения.</p><textarea id="shellCommand" rows="5" placeholder="Get-Process | Select -First 10  или  ls -la"></textarea><button class="danger" id="runShell">Выполнить команду</button><pre id="shellOutput" class="terminal"></pre></article>
+      </div>
+      <div class="grid two"><article class="card"><h3>Файлы</h3><div class="device-form"><input id="devicePath" placeholder="C:\\Users\\... или /Users/..."><button class="primary" id="listDeviceFiles">Открыть</button></div><div id="deviceFiles" class="list"></div></article><article class="card"><h3>Быстрые действия</h3><div class="stack"><input id="openUrlInput" placeholder="https://..."><button class="ghost" id="openUrlButton">Открыть в браузере</button><input id="launchAppInput" placeholder="Приложение: notepad.exe / Safari"><button class="ghost" id="launchAppButton">Запустить приложение</button></div></article></div>
+    </section>
+
+    <section id="page-settings" class="page"><div class="grid two"><article class="card"><h3>Профиль</h3><form id="profileForm" class="stack"><label>Имя</label><input id="displayNameInput"><button class="primary">Сохранить</button></form></article><article class="card"><h3>Голос Фима</h3><p id="voiceRuntimeStatus" class="muted">Проверяю native runtime…</p><button class="ghost" id="voiceSettingsCheck">Проверить</button><p class="muted">Распознавание и Silero TTS работают локально. Браузерный Google/System TTS не используется.</p></article><article class="card"><h3>AI</h3><div id="providerDetails"></div></article><article class="card"><h3>Device Agent</h3><div id="deviceProviderDetails"></div></article></div></section>
+  </main>
+</div><div id="toast" class="toast"></div><script src="/app/app.js?v=native-voice-unified-1"></script></body></html>

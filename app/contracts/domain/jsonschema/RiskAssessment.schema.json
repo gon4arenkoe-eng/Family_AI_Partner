@@ -1,0 +1,131 @@
+{
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "action_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Action Ref"
+    },
+    "decision_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Ref"
+    },
+    "risk_categories": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risk Categories",
+      "type": "array"
+    },
+    "probability": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Probability",
+      "type": "number"
+    },
+    "impact": {
+      "minimum": 0.0,
+      "title": "Impact",
+      "type": "number"
+    },
+    "irreversibility": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Irreversibility",
+      "type": "number"
+    },
+    "financial_exposure": {
+      "minimum": 0.0,
+      "title": "Financial Exposure",
+      "type": "number"
+    },
+    "family_impact": {
+      "minimum": 0.0,
+      "title": "Family Impact",
+      "type": "number"
+    },
+    "uncertainty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Uncertainty",
+      "type": "number"
+    },
+    "blast_radius": {
+      "title": "Blast Radius",
+      "type": "string"
+    },
+    "risk_level": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Risk Level",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Version"
+    },
+    "policy_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy Version"
+    }
+  },
+  "required": [
+    "id",
+    "risk_categories",
+    "probability",
+    "impact",
+    "irreversibility",
+    "financial_exposure",
+    "family_impact",
+    "uncertainty",
+    "blast_radius",
+    "risk_level",
+    "created_at"
+  ],
+  "title": "RiskAssessment",
+  "type": "object"
+}

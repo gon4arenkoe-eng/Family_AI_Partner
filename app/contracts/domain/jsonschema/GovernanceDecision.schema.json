@@ -1,0 +1,102 @@
+{
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "action_ref": {
+      "title": "Action Ref",
+      "type": "string"
+    },
+    "actor_id": {
+      "format": "uuid",
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny",
+        "require_confirmation"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "policy_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Policy Refs",
+      "type": "array"
+    },
+    "risk_ref": {
+      "format": "uuid",
+      "title": "Risk Ref",
+      "type": "string"
+    },
+    "consent_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Consent Refs",
+      "type": "array"
+    },
+    "permission_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Permission Refs",
+      "type": "array"
+    },
+    "reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "confirmation_strength": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Confirmation Strength"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes"
+    }
+  },
+  "required": [
+    "id",
+    "action_ref",
+    "actor_id",
+    "decision",
+    "risk_ref",
+    "created_at"
+  ],
+  "title": "GovernanceDecision",
+  "type": "object"
+}

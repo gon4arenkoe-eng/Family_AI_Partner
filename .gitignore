@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Coverage / build
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Runtime data
+docker-data/
+postgres-data/
+redis-data/
+logs/
+*.log
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
+# Additional virtual environments
+.venv-voice/
+
+*.bak
+*.dump
+*.sqlite*
+*.db
+*.age
+backups/
+*.pfx
+*.zip

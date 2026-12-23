@@ -1,0 +1,137 @@
+{
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "decision_ref": {
+      "format": "uuid",
+      "title": "Decision Ref",
+      "type": "string"
+    },
+    "tool_id": {
+      "title": "Tool Id",
+      "type": "string"
+    },
+    "action_type": {
+      "title": "Action Type",
+      "type": "string"
+    },
+    "preconditions": {
+      "items": {},
+      "title": "Preconditions",
+      "type": "array"
+    },
+    "postconditions": {
+      "items": {},
+      "title": "Postconditions",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "validated",
+        "awaiting_confirmation",
+        "authorized",
+        "executing",
+        "verifying",
+        "completed",
+        "failed",
+        "quarantined"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "risk_assessment_ref": {
+      "format": "uuid",
+      "title": "Risk Assessment Ref",
+      "type": "string"
+    },
+    "governance_decision_ref": {
+      "format": "uuid",
+      "title": "Governance Decision Ref",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "completed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Completed At"
+    },
+    "result": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Result"
+    },
+    "verification_result": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Verification Result"
+    },
+    "error_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error Ref"
+    }
+  },
+  "required": [
+    "id",
+    "plan_id",
+    "decision_ref",
+    "tool_id",
+    "action_type",
+    "status",
+    "risk_assessment_ref",
+    "governance_decision_ref",
+    "idempotency_key"
+  ],
+  "title": "ActionRecord",
+  "type": "object"
+}

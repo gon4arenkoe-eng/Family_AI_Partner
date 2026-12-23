@@ -1,0 +1,143 @@
+{
+  "properties": {
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "actor": {
+      "enum": [
+        "ai",
+        "human",
+        "joint"
+      ],
+      "title": "Actor",
+      "type": "string"
+    },
+    "member_id": {
+      "format": "uuid",
+      "title": "Member Id",
+      "type": "string"
+    },
+    "context_ref": {
+      "title": "Context Ref",
+      "type": "string"
+    },
+    "goal_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Goal Refs",
+      "type": "array"
+    },
+    "project_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Project Refs",
+      "type": "array"
+    },
+    "facts": {
+      "items": {},
+      "title": "Facts",
+      "type": "array"
+    },
+    "unknowns": {
+      "items": {},
+      "title": "Unknowns",
+      "type": "array"
+    },
+    "alternatives": {
+      "items": {},
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "selected_option": {
+      "title": "Selected Option"
+    },
+    "expected_result": {
+      "title": "Expected Result"
+    },
+    "expected_risk": {
+      "title": "Expected Risk"
+    },
+    "epistemic_confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Epistemic Confidence",
+      "type": "number"
+    },
+    "expected_success_probability": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Expected Success Probability",
+      "type": "number"
+    },
+    "key_uncertainty": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Key Uncertainty"
+    },
+    "fallback_option": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fallback Option"
+    },
+    "user_override": {
+      "default": false,
+      "title": "User Override",
+      "type": "boolean"
+    },
+    "actual_result": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Actual Result"
+    },
+    "deviation": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deviation"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "actor",
+    "member_id",
+    "context_ref",
+    "selected_option",
+    "expected_result",
+    "expected_risk",
+    "epistemic_confidence",
+    "expected_success_probability",
+    "created_at"
+  ],
+  "title": "DecisionRecord",
+  "type": "object"
+}

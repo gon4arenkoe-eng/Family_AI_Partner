@@ -1,0 +1,164 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    container_name: family-ai-postgres
+    environment:
+      POSTGRES_DB: family_ai
+      POSTGRES_USER: family_ai_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U family_ai_app -d family_ai"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    container_name: family-ai-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - redis_data:/data
+
+  api:
+    restart: unless-stopped
+    build:
+      context: .
+    container_name: family-ai-api
+    environment: &app_env
+      APP_ENV: ${APP_ENV:-local}
+      LOCAL_OWNER_MODE: ${LOCAL_OWNER_MODE:-true}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: family_ai
+      POSTGRES_USER: family_ai_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      OTEL_ENABLED: "true"
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      AUTH_BOOTSTRAP_TOKEN: ${AUTH_BOOTSTRAP_TOKEN:-}
+      AUTH_COOKIE_NAME: ${AUTH_COOKIE_NAME:-famai_session}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_SESSION_TTL_HOURS: ${AUTH_SESSION_TTL_HOURS:-24}
+      AUTH_ENROLLMENT_TTL_MINUTES: ${AUTH_ENROLLMENT_TTL_MINUTES:-15}
+      AUTH_MAX_FAILED_ATTEMPTS: ${AUTH_MAX_FAILED_ATTEMPTS:-5}
+      AUTH_LOCKOUT_MINUTES: ${AUTH_LOCKOUT_MINUTES:-15}
+      ALLOW_LEGACY_ACTOR_HEADER: ${ALLOW_LEGACY_ACTOR_HEADER:-false}
+      ACTION_CONFIRMATION_TTL_SECONDS: ${ACTION_CONFIRMATION_TTL_SECONDS:-90}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      VALIDATOR_SIGNING_SECRET: ${VALIDATOR_SIGNING_SECRET:-}
+      TEST_RUNNER_SIGNING_SECRET: ${TEST_RUNNER_SIGNING_SECRET:-}
+      DEPLOYMENT_SIGNING_SECRET: ${DEPLOYMENT_SIGNING_SECRET:-}
+      HOME_ASSISTANT_URL: ${HOME_ASSISTANT_URL:-}
+      HOME_ASSISTANT_TOKEN: ${HOME_ASSISTANT_TOKEN:-}
+      FAMILY_AI_DEVICE_AGENT_URL: ${FAMAI_DEVICE_AGENT_URL:-http://host.docker.internal:8765}
+      FAMILY_AI_DEVICE_AGENT_TOKEN: ${FAMAI_DEVICE_AGENT_TOKEN:-}
+      DEVICE_SIGNING_SECRET: ${FAMAI_DEVICE_SIGNING_SECRET:-}
+      DEVICE_SIGNATURE_TTL_SECONDS: ${FAMAI_DEVICE_SIGNATURE_TTL_SECONDS:-60}
+      FAMILY_AI_LLM_PROVIDER: ${FAMILY_AI_LLM_PROVIDER:-}
+      FAMILY_AI_LLM_BASE_URL: ${FAMILY_AI_LLM_BASE_URL:-}
+      FAMILY_AI_LLM_MODEL: ${FAMILY_AI_LLM_MODEL:-}
+      FAMILY_AI_VISION_MODEL: ${FAMILY_AI_VISION_MODEL:-}
+      FAMILY_AI_LLM_API_KEY: ${FAMILY_AI_LLM_API_KEY:-}
+      FAMILY_AI_LLM_TIMEOUT: ${FAMILY_AI_LLM_TIMEOUT:-120}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./app:/app/app:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  outbox-worker:
+    restart: unless-stopped
+    build:
+      context: .
+    container_name: family-ai-outbox-worker
+    environment: *app_env
+    command: ["python", "-m", "app.workers.outbox_worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  event-consumer:
+    restart: unless-stopped
+    build:
+      context: .
+    container_name: family-ai-event-consumer
+    environment: *app_env
+    command: ["python", "-m", "app.workers.event_consumer"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    restart: unless-stopped
+    build:
+      context: .
+    container_name: family-ai-scheduler
+    environment: *app_env
+    command: ["python", "-m", "app.scheduler.main"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  prometheus:
+    restart: unless-stopped
+    image: prom/prometheus:v3.1.0
+    container_name: family-ai-prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  grafana:
+    restart: unless-stopped
+    image: grafana/grafana:11.4.0
+    container_name: family-ai-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres_data:
+  redis_data:
+
+
+
+

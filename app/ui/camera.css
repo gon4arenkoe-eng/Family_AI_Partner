@@ -1,0 +1,7 @@
+.camera-panel{margin:0 14px 12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#080b10;display:grid;gap:10px}
+.camera-panel video,.camera-panel img{width:min(100%,720px);max-height:360px;object-fit:contain;justify-self:center;border-radius:12px;background:#050608}
+.camera-panel [hidden]{display:none!important}
+.camera-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.camera-controls span{color:var(--muted);font-size:12px;margin-right:auto}
+.camera-panel p{margin:0}
+@media(max-width:600px){.camera-controls{align-items:stretch}.camera-controls span{width:100%}.camera-controls button{flex:1}}
