@@ -60,11 +60,14 @@ class FimaVoiceRuntime:
 
     def _speak_async(self, text):
         self.interrupt_speech()
-        self.stop_speech = threading.Event()
+        stop_event = threading.Event()
+        self.stop_speech = stop_event
 
         def work():
             try:
-                self.tts.speak(text, self.stop_speech)
+                if stop_event.is_set():
+                    return
+                self.tts.speak(text, stop_event)
             except Exception as exc:
                 print(
                     f"[FIMA][TTS][ERROR] {exc}",

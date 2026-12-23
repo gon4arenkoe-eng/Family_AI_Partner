@@ -13,7 +13,7 @@ class VoiceConfig:
     api_base: str = os.getenv("FAMAI_API_BASE", "http://127.0.0.1:8000")
     bearer_token: str = os.getenv("FAMAI_VOICE_BEARER_TOKEN", "")
     language: str = os.getenv("FAMAI_VOICE_LANGUAGE", "ru")
-    wake_words: tuple[str, ...] = ("фима", "фила", "фильма", "фильмы о", "fima")
+    wake_words: tuple[str, ...] = ("фима", "fima")
     session_seconds: int = int(os.getenv("FAMAI_VOICE_SESSION_SECONDS", "45"))
     stt_engine: str = os.getenv("FAMAI_STT_ENGINE", "auto").casefold()
     stt_model: str = os.getenv("FAMAI_STT_MODEL", "small")

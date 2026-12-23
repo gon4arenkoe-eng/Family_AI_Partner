@@ -20,8 +20,13 @@ def test_phase6_7_files_exist():
 def test_ui_has_voice_files_and_device():
     html = Path("app/ui/index.html").read_text(encoding="utf-8")
     js = Path("app/ui/app.js").read_text(encoding="utf-8")
-    assert "voiceSelect" in html
+    # Native voice replaced the browser STT/TTS path in Phase 6.8R.
+    for marker in ("voiceRuntimeCheck", "homeVoiceButton", "speakChatReplies", "voiceSettingsCheck"):
+        assert marker in html
+    assert "voiceSelect" not in html
     assert "fileInput" in html
     assert "page-device" in html
-    assert "SpeechSynthesisUtterance" in js
-    assert "SpeechRecognition" in js or "webkitSpeechRecognition" in js
+    assert "http://127.0.0.1:8766/health" in js
+    assert "http://127.0.0.1:8766/v1/tts/speak" in js
+    for marker in ("speechSynthesis", "SpeechSynthesisUtterance", "SpeechRecognition", "webkitSpeechRecognition"):
+        assert marker not in js

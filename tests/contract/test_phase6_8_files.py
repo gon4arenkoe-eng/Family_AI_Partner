@@ -12,8 +12,24 @@ def test_ui_is_phase_6_8():
     html=Path('app/ui/index.html').read_text(encoding='utf-8')
     js=Path('app/ui/app.js').read_text(encoding='utf-8')
     assert 'PHASE 6.8' in html
-    assert 'alwaysListenButton' in html
-    assert 'normalizeForSpeech' in js
-    assert 'wakeMatch' in js
+    # The wake gate, speech rendering and interruption now belong to the native runtime.
+    assert 'alwaysListenButton' not in html
+    assert 'voiceRuntimeCheck' in html
+    runtime=Path('apps/voice_runtime/runtime.py').read_text(encoding='utf-8')
+    wake=Path('apps/voice_runtime/wake_gate.py').read_text(encoding='utf-8')
+    renderer=Path('apps/voice_runtime/speech_renderer.py').read_text(encoding='utf-8')
+    bridge=Path('apps/voice_runtime/core_bridge.py').read_text(encoding='utf-8')
+    assert 'class WakeGate:' in wake
+    assert 'session_seconds=45' in wake
+    assert 'self.gate.accept(text)' in runtime
+    assert 'def interrupt_speech(' in runtime
+    assert 'def render_for_speech(' in renderer
+    assert 'render_for_speech(answer)' in runtime
+    assert 'self.bridge.send_voice(wake_result.text)' in runtime
+    assert '/api/v1/app/assistant/message' in bridge
+    assert '"input_mode": "voice"' in bridge
+    assert 'headers["X-Actor-ID"]' in bridge
     assert "runGovernedComputerAction('computer.shell.run'" in js
     assert "/api/v1/devices/actions/plan" in js
+    assert "/confirmation" in js
+    assert "/execute" in js

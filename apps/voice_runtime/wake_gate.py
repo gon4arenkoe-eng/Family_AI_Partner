@@ -9,11 +9,13 @@ class WakeGate:
     def __init__(self,wake_words=("фима","fima"),session_seconds=45):
         self.wake_words=tuple(x.casefold() for x in wake_words); self.session_seconds=session_seconds; self.active_until=0.0
     def _strip(self,text):
-        raw=text.strip(); folded=raw.casefold()
+        raw=text.strip()
         for word in self.wake_words:
-            m=re.search(rf"(^|[\s,!.?;:—-]){re.escape(word)}([\s,!.?;:—-]|$)",folded)
+            # Match on the original string, only at the start of an utterance.
+            pattern = r'^["«“]?'+re.escape(word)+r'["»”]?(?=$|[\s,!.?;:—-])'
+            m=re.match(pattern,raw,flags=re.IGNORECASE)
             if m:
-                a,b=m.span(); return True,(raw[:a]+" "+raw[b:]).strip(" \t\r\n,!.?;:—-")
+                return True,raw[m.end():].lstrip(" \t\r\n,!.?;:—-")
         return False,raw
     def accept(self,text,now=None):
         now=time.monotonic() if now is None else now; awakened,clean=self._strip(text)

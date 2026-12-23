@@ -27,5 +27,13 @@ def test_app_ui_does_not_require_manual_json():
     assert "quickTaskInput" in html
     assert "chatInput" in html
     assert "authGate" in html
-    assert "loginForm" in html
+    # Phase 6.8R uses the explicitly configured local-owner interface.
+    assert "loginForm" not in html
+    assert 'type="password"' not in html
+    js = (ROOT / "app/ui/app.js").read_text(encoding="utf-8")
+    settings = (ROOT / "app/core/config/settings.py").read_text(encoding="utf-8")
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "async function bootAuth(){await startAuthenticatedApp()}" in js
+    assert "local_owner_mode: bool = False" in settings
+    assert "LOCAL_OWNER_MODE: ${LOCAL_OWNER_MODE:-true}" in compose
     assert "memberSelect" not in html
